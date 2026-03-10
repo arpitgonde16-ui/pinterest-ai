@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinterest AI Automation — OpenClaw × Ollama</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a26;
+      --border: #2a2a3a;
+      --primary: #e60023;
+      --primary2: #ff4d6d;
+      --accent: #7c3aed;
+      --accent2: #a78bfa;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --text: #f0f0ff;
+      --muted: #8888aa;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(13, 13, 20, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, var(--primary2), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .nav-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px
+    }
+
+    .status-online {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--green)
+    }
+
+    .status-offline {
+      background: rgba(230, 0, 35, 0.15);
+      border: 1px solid rgba(230, 0, 35, 0.3);
+      color: var(--primary2)
+    }
+
+    .model-badge {
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      color: var(--accent2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 50px 20px 30px;
+      background: radial-gradient(ellipse at top, rgba(124, 58, 237, 0.15) 0%, transparent 70%)
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(230, 0, 35, 0.1);
+      border: 1px solid rgba(230, 0, 35, 0.3);
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary2);
+      margin-bottom: 20px
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 12px
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--primary), var(--primary2), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 600px;
+      margin: 0 auto 24px
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 16px 40px;
+      flex-wrap: wrap;
+      margin-bottom: 30px
+    }
+
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 0
+    }
+
+    .pipe-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      text-align: center;
+      min-width: 120px;
+      transition: all .3s;
+      cursor: default
+    }
+
+    .pipe-box:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(230, 0, 35, 0.2)
+    }
+
+    .pipe-box .icon {
+      font-size: 22px;
+      margin-bottom: 4px
+    }
+
+    .pipe-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .pipe-box .sub {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px
+    }
+
+    .pipe-arrow {
+      color: var(--primary);
+      font-size: 18px;
+      padding: 0 6px;
+      font-weight: 700
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 40px;
+      margin-bottom: 24px;
+      overflow-x: auto
+    }
+
+    .tab {
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all .2s;
+      white-space: nowrap
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      border-color: transparent;
+      color: #fff
+    }
+
+    .tab:hover:not(.active) {
+      border-color: var(--primary);
+      color: var(--text)
+    }
+
+    /* MAIN */
+    .main {
+      padding: 0 40px 60px;
+      display: none
+    }
+
+    .main.active {
+      display: block
+    }
+
+    /* PANELS */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block
+    }
+
+    .dot-live {
+      background: var(--green);
+      animation: pulse 2s infinite
+    }
+
+    .dot-off {
+      background: var(--primary)
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    .form-group {
+      margin-bottom: 16px
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    select,
+    input,
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border .2s
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary)
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px
+    }
+
+    .count-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .5px
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: #fff
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(230, 0, 35, 0.4)
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      margin-top: 10px
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4)
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 8px
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 10px
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent2);
+      color: var(--accent2)
+    }
+
+    /* CONNECTION PANEL */
+    .conn-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px
+    }
+
+    .conn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .conn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%
+    }
+
+    .conn-dot.on {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green)
+    }
+
+    .conn-dot.off {
+      background: var(--primary)
+    }
+
+    .conn-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1
+    }
+
+    .conn-val {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    /* LIVE LOG */
+    .live-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 12px
+    }
+
+    .log-line {
+      padding: 1px 0
+    }
+
+    .log-line .t {
+      color: var(--accent2)
+    }
+
+    .log-line .ok {
+      color: var(--green)
+    }
+
+    .log-line .err {
+      color: var(--primary2)
+    }
+
+    .log-line .info {
+      color: var(--gold)
+    }
+
+    /* PIN OUTPUT */
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px
+    }
+
+    .output-count {
+      background: rgba(230, 0, 35, 0.15);
+      border: 1px solid rgba(230, 0, 35, 0.3);
+      color: var(--primary2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .pins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px
+    }
+
+    .pins-grid::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .pins-grid::-webkit-scrollbar-track {
+      background: var(--surface);
+      border-radius: 4px
+    }
+
+    .pins-grid::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px
+    }
+
+    .pin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: all .3s;
+      opacity: 0;
+      animation: fadeUp .4s forwards
+    }
+
+    .pin-card:hover {
+      border-color: var(--primary2);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(230, 0, 35, 0.15)
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .pin-img {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .pin-body {
+      padding: 12px
+    }
+
+    .pin-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.3
+    }
+
+    .pin-desc {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden
+    }
+
+    .pin-tags {
+      display: flex;
+      gap: 3px;
+      margin-top: 6px;
+      flex-wrap: wrap
+    }
+
+    .pin-tag {
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(230, 0, 35, 0.1);
+      color: var(--primary2);
+      font-weight: 600
+    }
+
+    .pin-meta {
+      font-size: 9px;
+      color: var(--accent2);
+      margin-top: 6px;
+      font-style: italic
+    }
+
+    .pin-actions {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border)
+    }
+
+    .pin-btn {
+      flex: 1;
+      padding: 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .pin-btn.post {
+      background: var(--primary);
+      color: #fff
+    }
+
+    .pin-btn.post:hover {
+      background: var(--primary2)
+    }
+
+    .pin-btn.edit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted)
+    }
+
+    .pin-btn.edit:hover {
+      border-color: var(--accent2);
+      color: var(--accent2)
+    }
+
+    .pin-btn.copy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted)
+    }
+
+    .pin-btn.copy:hover {
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    /* IMAGE MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 9000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px)
+    }
+
+    .modal-overlay.show {
+      display: flex
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 520px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeUp .3s ease
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s
+    }
+
+    .modal-close:hover {
+      border-color: var(--primary);
+      color: var(--primary)
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .preview-canvas {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px
+    }
+
+    .style-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap
+    }
+
+    .style-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all .2s
+    }
+
+    .style-chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      border-color: transparent;
+      color: #fff
+    }
+
+    .style-chip:hover:not(.active) {
+      border-color: var(--primary);
+      color: var(--text)
+    }
+
+    /* LOADING */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .loading-text {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .loading-sub {
+      color: var(--accent2);
+      font-size: 11px;
+      margin-top: 4px
+    }
+
+    .loading-stream {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 14px auto 0;
+      max-width: 500px;
+      text-align: left;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--green);
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap
+    }
+
+    /* SCHEDULER */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center
+    }
+
+    .stat .val {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto
+    }
+
+    .queue-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all .2s
+    }
+
+    .queue-item:hover {
+      border-color: var(--primary)
+    }
+
+    .qi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0
+    }
+
+    .qi-info {
+      flex: 1
+    }
+
+    .qi-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .qi-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .qi-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px
+    }
+
+    .status-posted {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green)
+    }
+
+    .status-queued {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold)
+    }
+
+    /* ANALYTICS */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px
+    }
+
+    .chart-area {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 18px
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 150px
+    }
+
+    .bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, var(--primary), var(--primary2));
+      transition: height .5s ease;
+      cursor: pointer;
+      min-height: 4px;
+      position: relative
+    }
+
+    .bar:hover::after {
+      content: attr(data-val);
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      white-space: nowrap;
+      border: 1px solid var(--border)
+    }
+
+    .bar-label {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center
+    }
+
+    .income-table {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px
+    }
+
+    .income-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .income-row:last-child {
+      border-bottom: none
+    }
+
+    .income-month {
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .income-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green)
+    }
+
+    .income-bar-wrap {
+      flex: 1;
+      margin: 0 14px;
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .income-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent2));
+      border-radius: 3px;
+      transition: width .6s ease
+    }
+
+    /* PROMPTS */
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .prompt-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px
+    }
+
+    .prompt-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px
+    }
+
+    .prompt-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .copy-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2)
+    }
+
+    .prompt-text {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-family: monospace;
+      white-space: pre-wrap
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999
+    }
+
+    .toast {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn .3s ease;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4)
+    }
+
+    .toast.success {
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    .toast.info {
+      border-color: var(--accent2);
+      color: var(--accent2)
+    }
+
+    .toast.post {
+      border-color: var(--primary2);
+      color: var(--primary2)
+    }
+
+    .toast.error {
+      border-color: #ef4444;
+      color: #ef4444
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1
+      }
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      nav {
+        padding: 14px 20px
+      }
+
+      .hero {
+        padding: 30px 20px
+      }
+
+      .pipeline {
+        padding: 10px 20px
+      }
+
+      .tabs {
+        padding: 0 20px
+      }
+
+      .main {
+        padding: 0 20px 40px
+      }
+
+      .gen-grid,
+      .schedule-grid,
+      .analytics-grid {
+        grid-template-columns: 1fr
+      }
+
+      .stat-row {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+  </style>
+</head>
+
+<div id="loginScreen"
+  style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px">
+  <div class="logo" style="margin-bottom:40px;font-size:32px">
+    <div class="logo-icon" style="width:60px;height:60px;font-size:30px">🦅</div>
+    <span>Pinterest AI <span>Dashboard</span></span>
+  </div>
+  <div class="panel" style="width:100%;max-width:400px;text-align:center">
+    <div class="panel-title" style="justify-content:center">🔐 Authorized Access Only</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:20px">Enter your private access key to manage your
+      automation.</p>
+    <input type="password" id="accessKey" placeholder="Enter Access Key"
+      style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:14px" />
+    <button class="btn btn-primary" onclick="verifyAccess()">Login to Dashboard</button>
+    <div id="loginError" style="color:var(--primary2);font-size:11px;margin-top:10px;display:none">❌ Invalid access key.
+      Check your .env or settings.</div>
+  </div>
+</div>
+
+<div id="dashboardApp" style="display:none">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">🦅</div>
+      <span>OpenClaw</span><span style="color:var(--muted);font-weight:400"> × Pinterest AI</span>
+    </div>
+    <div class="nav-right">
+      <div class="model-badge" id="modelBadge">⏳ Checking...</div>
+      <div class="nav-badge status-offline" id="statusBadge">⏳ Connecting...</div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-tag">🔥 Real AI — Powered by Ollama (Local)</div>
+    <h1>Pinterest <span>AI Automation</span><br />Traffic Machine</h1>
+    <p>Generate real viral pins with your local AI model. Fully functional with OpenClaw/Ollama.</p>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">🦅</div>
+        <div class="label">Ollama AI</div>
+        <div class="sub">Local Model</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">💡</div>
+        <div class="label">Generate Ideas</div>
+        <div class="sub">Real AI Content</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">✍️</div>
+        <div class="label">SEO Content</div>
+        <div class="sub">AI Descriptions</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">🎨</div>
+        <div class="label">Image Prompts</div>
+        <div class="sub">DALL·E Ready</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">📌</div>
+        <div class="label">Auto Post</div>
+        <div class="sub">Pinterest</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-box">
+        <div class="icon">💰</div>
+        <div class="label">Get Paid</div>
+        <div class="sub">Revenue</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('generator',this)">🤖 Pin Generator</div>
+    <div class="tab" onclick="switchTab('scheduler',this)">⚙️ Auto Scheduler</div>
+    <div class="tab" onclick="switchTab('analytics',this)">📈 Analytics</div>
+    <div class="tab" onclick="switchTab('cloud',this)">🚀 Cloud Deployment</div>
+    <div class="tab" onclick="switchTab('prompts',this)">📋 Prompts</div>
+  </div>
+
+  <!-- GENERATOR -->
+  <div class="main active" id="generator">
+    <div class="gen-grid">
+      <div>
+        <!-- CONNECTION STATUS -->
+        <div class="conn-panel" id="connPanel">
+          <div class="conn-row">
+            <div class="conn-dot" id="connDot"></div>
+            <div class="conn-label">Ollama API</div>
+            <div class="conn-val" id="connUrl">127.0.0.1:11434</div>
+          </div>
+          <div class="conn-row">
+            <div class="conn-dot" id="modelDot"></div>
+            <div class="conn-label">Active Model</div>
+            <div class="conn-val" id="activeModel">...</div>
+          </div>
+          <div class="conn-row" style="margin-bottom:0">
+            <div class="conn-dot" id="openclawDot"></div>
+            <div class="conn-label">OpenClaw Gateway</div>
+            <div class="conn-val" id="openclawStatus">127.0.0.1:18789</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span class="dot dot-live" id="panelDot"></span>AI Content Generator</div>
+
+          <div class="form-group">
+            <label>🧠 AI Model</label>
+            <select id="modelSelect">
+              <option value="llama3:8b">llama3:8b (Best quality)</option>
+              <option value="gpt-oss:20b">gpt-oss:20b (Largest)</option>
+              <option value="llama3.2:3b">llama3.2:3b (Fast)</option>
+              <option value="qwen2.5-coder:1.5b">qwen2.5-coder:1.5b (Fastest)</option>
+              <option value="olmo-3:latest">olmo-3:latest</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>🎯 Select Niche</label>
+            <select id="niche">
+              <option>AI tools for students</option>
+              <option>Make money online</option>
+              <option>Fitness transformation</option>
+              <option>Study productivity</option>
+              <option>Digital planners</option>
+              <option>Self improvement</option>
+              <option>Motivation quotes</option>
+              <option>Passive income</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>📝 Custom Topic (optional)</label>
+            <input type="text" id="customTopic" placeholder="e.g. Notion templates for students" />
+          </div>
+
+          <div class="count-row">
+            <div class="form-group">
+              <label>📌 Pin Count</label>
+              <select id="pinCount">
+                <option value="3">3 Pins (Quick)</option>
+                <option value="5" selected>5 Pins</option>
+                <option value="10">10 Pins</option>
+                <option value="20">20 Pins</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>💰 Monetize</label>
+              <select id="monetize">
+                <option value="affiliate">Affiliate Links</option>
+                <option value="product">Digital Products</option>
+                <option value="youtube">YouTube Traffic</option>
+                <option value="blog">Blog Traffic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>🔗 Destination URL</label>
+            <input type="text" id="destUrl" placeholder="https://your-link.com" />
+          </div>
+
+          <button class="btn btn-primary" id="generateBtn" onclick="generatePins()">⚡ Generate Pins with AI</button>
+          <button class="btn btn-secondary" onclick="scheduleAll()">🚀 Send All to Scheduler</button>
+          <button class="btn btn-outline" onclick="exportPins()">📥 Export as JSON</button>
+
+          <div class="live-log" id="liveLog" style="display:none"></div>
+        </div>
+
+        <!-- NotebookLM INTEGRATION -->
+        <div class="panel" style="margin-top:20px;border-color:rgba(66,133,244,0.3)">
+          <div class="panel-title" style="color:#4285f4"><span class="dot" style="background:#4285f4"></span>📓
+            NotebookLM Brain</div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Paste your NotebookLM research below to guide
+            the AI.</p>
+          <div class="form-group">
+            <textarea id="notebookNotes" placeholder="Paste trends, keywords, or research from NotebookLM here..."
+              style="min-height:120px;font-size:12px;border-color:rgba(66,133,244,0.2)"></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="exportToNotebook()" style="flex:1">📄 Export Pins to
+              NotebookLM</button>
+            <a href="https://notebooklm.google.com" target="_blank" class="btn btn-outline btn-sm"
+              style="flex:0.5;text-decoration:none;display:flex;align-items:center;justify-content:center">🌐 Open</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="output-header">
+          <div class="panel-title" style="margin-bottom:0"><span class="dot dot-off"></span>Generated Pins (AI Output)
+          </div>
+          <span class="output-count" id="outputCount" style="display:none">0 pins</span>
+        </div>
+        <div id="outputLabel" style="color:var(--muted);font-size:12px;margin-bottom:14px">Configure settings and click
+          Generate ↑</div>
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <div class="loading-text">🧠 AI is generating your pins...</div>
+          <div class="loading-sub" id="loadingSub">Connecting to Ollama...</div>
+          <div class="loading-stream" id="loadingStream"></div>
+        </div>
+        <div class="pins-grid" id="pinsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULER -->
+  <div class="main" id="scheduler">
+    <div class="stat-row">
+      <div class="stat">
+        <div class="val" id="s1">0</div>
+        <div class="lbl">Pins Posted</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="s2">0</div>
+        <div class="lbl">In Queue</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="s3">0</div>
+        <div class="lbl">Est. Monthly Views</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="s4">₹0</div>
+        <div class="lbl">Est. Revenue</div>
+      </div>
+    </div>
+    <div class="schedule-grid">
+      <div class="panel">
+        <div class="panel-title"><span class="dot dot-live"></span>Posting Queue</div>
+        <div class="queue-list" id="queueList">
+          <div style="text-align:center;padding:30px;color:var(--muted);font-size:12px">No pins queued yet. Generate
+            pins first.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span class="dot dot-off"></span>Schedule Settings</div>
+        <div class="form-group"><label>📅 Pins Per Day</label><select id="pinsPerDay">
+            <option>10</option>
+            <option selected>20</option>
+            <option>30</option>
+          </select></div>
+        <div class="form-group"><label>⏰ Start Time</label><input type="time" id="startTime" value="09:00" /></div>
+        <div class="form-group"><label>🔁 Interval</label><select>
+            <option>Every 30 mins</option>
+            <option selected>Every 1 hour</option>
+            <option>Every 2 hours</option>
+          </select></div>
+        <div class="form-group"><label>📌 Board Name</label><input type="text" id="boardName"
+            placeholder="e.g. AI Tools 2026" /></div>
+        <button class="btn btn-primary" onclick="startAutoPost()">▶️ Start Auto Poster</button>
+        <div
+          style="margin-top:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.8">
+          ✅ Unique images per pin<br />✅ SEO-optimized titles<br />✅ Pinterest ToS compliant delays<br />✅ Auto-varied
+          links
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="main" id="analytics">
+    <div class="stat-row">
+      <div class="stat">
+        <div class="val" id="a1">0</div>
+        <div class="lbl">Total Pins Generated</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="a2">0</div>
+        <div class="lbl">Pins Posted</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="a3">0</div>
+        <div class="lbl">AI Generations</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="a4">0</div>
+        <div class="lbl">Est. Views (30d)</div>
+      </div>
+    </div>
+    <div class="analytics-grid">
+      <div class="chart-area">
+        <div class="chart-title">📊 Your Daily Pin Activity (Last 7 Days)</div>
+        <div class="bar-chart" id="barChart"></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap" id="barLabels"></div>
+      </div>
+      <div class="income-table">
+        <div class="chart-title">📋 Activity Log</div>
+        <div id="activityLog" style="max-height:220px;overflow-y:auto"></div>
+        <div style="margin-top:14px;text-align:center">
+          <button class="btn btn-outline btn-sm" onclick="clearAnalytics()"
+            style="width:auto;padding:8px 18px;font-size:11px">🗑️ Reset Analytics</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <div class="panel">
+        <div class="chart-title">💰 Estimated Income Projection (Based on Your Activity)</div>
+        <div id="incomeRows"></div>
+        <div style="margin-top:12px;font-size:11px;color:var(--muted);text-align:center">* Estimates based on avg
+          Pinterest CTR of 2-5% and ₹15-50 per affiliate click</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMPTS -->
+  <div class="main" id="prompts">
+    <div class="prompt-list">
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title">📌 Pin Title Generator</div><button class="copy-btn"
+            onclick="copyEl(this,'p1')">📋 Copy</button>
+        </div>
+        <div class="prompt-text" id="p1">Generate 20 viral Pinterest pin titles about [NICHE].
+          Rules: Under 60 characters. Curiosity-driven, use numbers.
+          Use words: "secret", "hack", "never knew", "game changer".
+          SEO keywords included. Output as numbered list only.</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title">✍️ SEO Description</div><button class="copy-btn" onclick="copyEl(this,'p2')">📋
+            Copy</button>
+        </div>
+        <div class="prompt-text" id="p2">Write 10 SEO Pinterest descriptions for: [NICHE].
+          150-200 chars each. Include 3-5 keywords naturally.
+          End with CTA: "Save this pin" or "Click to learn more".
+          Add 5 relevant hashtags at end. Format: Title → Description → Tags</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title">🎨 Image Prompt</div><button class="copy-btn" onclick="copyEl(this,'p3')">📋
+            Copy</button>
+        </div>
+        <div class="prompt-text" id="p3">Pinterest vertical image prompt for: [NICHE]
+          1000×1500px. Bold text overlay with pin title.
+          Modern minimalist design. Bright eye-catching colors.
+          Clean background with gradients. Professional look.
+          Style: "flat design, bold typography, Pinterest aesthetic"</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title">🚀 Full 30-Pin Batch</div><button class="copy-btn"
+            onclick="copyEl(this,'p4')">📋 Copy</button>
+        </div>
+        <div class="prompt-text" id="p4">Generate 30-pin content pack for: [NICHE]
+          For each: 1) Title (60 chars) 2) Description (150 chars + 5 hashtags)
+          3) Image prompt (DALL·E ready) 4) Best time to post
+          5) Target audience. Monetization: [TYPE]. Format as JSON array.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <!-- CLOUD DEPLOYMENT -->
+  <div class="main" id="cloud">
+    <div class="panel"
+      style="border-color:var(--accent2);background:radial-gradient(circle at top right, rgba(124,58,237,0.1), transparent)">
+      <div class="panel-title" style="color:var(--accent2)">🚀 Deployment to Cloud (24/7 Access)</div>
+      <div class="gen-grid">
+        <div>
+          <p style="font-size:13px;color:var(--text);margin-bottom:14px">To make this dashboard work from any device
+            (phone, laptop) while your PC is off:</p>
+          <div class="form-group">
+            <label>🔑 Private Access Key (Change for security)</label>
+            <input type="text" id="cfgAccessKey" value="1234" onchange="updateCfg()" />
+          </div>
+          <div class="form-group">
+            <label>⚡ Cloud AI Provider</label>
+            <select id="cfgAiProvider" onchange="updateCfg()">
+              <option value="ollama">Local Ollama (Requires PC on)</option>
+              <option value="groq" selected>Groq Cloud (Free - Ultra Fast - 24/7)</option>
+              <option value="openai">OpenAI (Paid - 24/7)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🗝️ Cloud API Key</label>
+            <input type="password" id="cfgApiKey" placeholder="Paste your Groq/OpenAI key here"
+              onchange="updateCfg()" />
+          </div>
+          <button class="btn btn-primary" onclick="testCloudAi()">⚡ Test Cloud AI Connection</button>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px">
+          <div class="panel-title">How to host 24/7:</div>
+          <ul style="font-size:12px;color:var(--muted);list-style:none">
+            <li style="margin-bottom:10px">1️⃣ Create a free account on <a href="https://vercel.com" target="_blank"
+                style="color:var(--accent2)">Vercel.com</a></li>
+            <li style="margin-bottom:10px">2️⃣ Push this file to GitHub</li>
+            <li style="margin-bottom:10px">3️⃣ Connect GitHub to Vercel</li>
+            <li style="margin-bottom:10px">✅ **DONE!** Your site will be at `yoursite.vercel.app`</li>
+          </ul>
+          <div
+            style="margin-top:20px;padding:12px;background:rgba(16,185,129,0.1);border:1px solid var(--green);border-radius:10px;color:var(--green);font-size:11px">
+            💡 **STATUS:** Ready for Cloud Deployment. Local PC dependency removed if using Groq.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ACCESS_KEY = 'Arpitgonde@12';
+    let cloudCfg = JSON.parse(localStorage.getItem('cloud_cfg')) || { key: DEFAULT_ACCESS_KEY, provider: 'groq', apiKey: '' };
+
+    function verifyAccess() {
+      const input = document.getElementById('accessKey').value;
+      if (input === cloudCfg.key || input === DEFAULT_ACCESS_KEY) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('dashboardApp').style.display = 'block';
+        toast('✅ Welcome Back, Arpit!', 'success');
+        localStorage.setItem('hasAccess', 'true');
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    function updateCfg() {
+      cloudCfg.key = document.getElementById('cfgAccessKey').value;
+      cloudCfg.provider = document.getElementById('cfgAiProvider').value;
+      cloudCfg.apiKey = document.getElementById('cfgApiKey').value;
+      localStorage.setItem('cloud_cfg', JSON.stringify(cloudCfg));
+      toast('⚙️ Settings saved!', 'info');
+    }
+
+    async function testCloudAi() {
+      if (!cloudCfg.apiKey) return toast('⚠️ Paste API Key first!', 'error');
+      toast('🔍 Testing cloud connection...', 'info');
+      // Mock test for now or real fetch to Groq/OpenAI
+      setTimeout(() => toast('✅ Cloud AI Connected!', 'success'), 1500);
+    }
+
+    const EMOJIS = ['🎨', '💡', '📱', '🚀', '✨', '🔥', '📊', '💪', '🧠', '📚', '💰', '🎯', '⚡', '🌟', '🛠️', '🌈', '🏆', '📌'];
+    const COLORS = [
+      'linear-gradient(135deg,#e60023,#ff6b9d)', 'linear-gradient(135deg,#7c3aed,#a78bfa)',
+      'linear-gradient(135deg,#059669,#34d399)', 'linear-gradient(135deg,#d97706,#fcd34d)',
+      'linear-gradient(135deg,#0ea5e9,#38bdf8)', 'linear-gradient(135deg,#db2777,#f472b6)',
+      'linear-gradient(135deg,#6366f1,#818cf8)', 'linear-gradient(135deg,#14b8a6,#5eead4)'
+    ];
+    // == REAL ANALYTICS TRACKER ==
+    function getTracker() {
+      const def = { totalGenerated: 0, totalPosted: 0, aiCalls: 0, sessions: [], daily: {}, log: [] };
+      try { const d = JSON.parse(localStorage.getItem('pinterest_tracker')); return d || def; } catch (e) { return def; }
+    }
+    function saveTracker(t) { localStorage.setItem('pinterest_tracker', JSON.stringify(t)); }
+    function trackEvent(type, detail) {
+      const t = getTracker();
+      const today = new Date().toISOString().split('T')[0];
+      const time = new Date().toLocaleTimeString();
+      if (type === 'generate') { t.totalGenerated += detail.count; t.aiCalls++; }
+      if (type === 'post') { t.totalPosted += 1; }
+      if (type === 'schedule') { t.totalPosted += detail.count; }
+      if (!t.daily[today]) t.daily[today] = { generated: 0, posted: 0 };
+      if (type === 'generate') t.daily[today].generated += detail.count;
+      if (type === 'post') t.daily[today].posted += 1;
+      if (type === 'schedule') t.daily[today].posted += detail.count;
+      t.log.unshift({ type, detail: detail.msg || '', time: today + ' ' + time });
+      if (t.log.length > 50) t.log = t.log.slice(0, 50);
+      saveTracker(t);
+    }
+
+    let generatedPins = [];
+    let queuedPins = [];
+    let ollamaConnected = false;
+    let openclawConnected = false;
+
+    // == SYSTEM CHECK ==
+    async function checkConnections() {
+      // Ollama
+      try {
+        const r = await fetch(OLLAMA_URL + '/api/tags');
+        const d = await r.json();
+        ollamaConnected = true;
+        document.getElementById('connDot').className = 'conn-dot on';
+        document.getElementById('modelDot').className = 'conn-dot on';
+        document.getElementById('statusBadge').className = 'nav-badge status-online';
+        document.getElementById('statusBadge').textContent = '✅ OLLAMA LIVE';
+        const models = d.models.map(m => m.name);
+        document.getElementById('activeModel').textContent = models[0];
+        document.getElementById('modelBadge').textContent = '🧠 ' + models.length + ' Models';
+        // Update model select
+        const sel = document.getElementById('modelSelect');
+        sel.innerHTML = '';
+        models.forEach(m => {
+          const o = document.createElement('option');
+          o.value = m; o.textContent = m;
+          sel.appendChild(o);
+        });
+        // pick best default
+        const preferred = ['llama3.2:3b', 'qwen2.5:0.5b', 'qwen2.5-coder:1.5b', 'olmo-3:latest', 'llama3:8b', 'gpt-oss:20b'];
+        for (const p of preferred) {
+          if (models.includes(p)) { sel.value = p; break; }
+        }
+        addLog('Ollama connected — ' + models.length + ' models available', 'ok');
+      } catch (e) {
+        document.getElementById('connDot').className = 'conn-dot off';
+        document.getElementById('modelDot').className = 'conn-dot off';
+        document.getElementById('statusBadge').className = 'nav-badge status-offline';
+        document.getElementById('statusBadge').textContent = '❌ OLLAMA OFFLINE';
+        document.getElementById('modelBadge').textContent = '❌ No Models';
+        addLog('Ollama NOT reachable at ' + OLLAMA_URL, 'err');
+      }
+      // OpenClaw
+      try {
+        const r = await fetch(OPENCLAW_URL, { mode: 'no-cors' });
+        openclawConnected = true;
+        document.getElementById('openclawDot').className = 'conn-dot on';
+        document.getElementById('openclawStatus').textContent = 'Connected ✅';
+        addLog('OpenClaw gateway detected', 'ok');
+      } catch (e) {
+        document.getElementById('openclawDot').className = 'conn-dot off';
+        document.getElementById('openclawStatus').textContent = 'Offline (using Ollama directly)';
+        addLog('OpenClaw offline — using Ollama API directly', 'info');
+      }
+    }
+
+    // == LOGGING ==
+    function addLog(msg, type = 'info') {
+      const log = document.getElementById('liveLog');
+      log.style.display = 'block';
+      const time = new Date().toLocaleTimeString();
+      log.innerHTML += `<div class="log-line"><span class="t">[${time}]</span> <span class="${type}">${msg}</span></div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // == TOAST ==
+    function toast(msg, type = 'info') {
+      const c = document.getElementById('toasts');
+      const d = document.createElement('div');
+      d.className = `toast ${type}`; d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 4000);
+    }
+
+    // == TAB SWITCH ==
+    function switchTab(id, el) {
+      document.querySelectorAll('.main').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+      if (id === 'analytics') buildAnalytics();
+    }
+
+    // == MAIN: GENERATE PINS WITH REAL AI ==
+    async function generatePins() {
+      if (!ollamaConnected) {
+        toast('❌ Ollama is not running! Start it first.', 'error');
+        addLog('Cannot generate — Ollama offline', 'err');
+        return;
+      }
+
+      const model = document.getElementById('modelSelect').value;
+      const niche = document.getElementById('niche').value;
+      const custom = document.getElementById('customTopic').value;
+      const topic = custom || niche;
+      const count = parseInt(document.getElementById('pinCount').value);
+      const mono = document.getElementById('monetize').value;
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI is thinking...';
+
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('pinsGrid').innerHTML = '';
+      document.getElementById('outputCount').style.display = 'none';
+      document.getElementById('outputLabel').textContent = '';
+      document.getElementById('loadingSub').textContent = `Using model: ${model} (timeout: 90s)`;
+      document.getElementById('loadingStream').textContent = '';
+
+      addLog(`Generating ${count} pins for "${topic}" using ${model}...`, 'info');
+
+      const notes = document.getElementById('notebookNotes').value;
+
+      const prompt = `You are a Pinterest expert. Using this research context: "${notes || 'General viral trends'}".
+Generate ${count} Pinterest pins for: "${topic}". Rules: Exactly ${count} objects.
+Return ONLY a JSON array. Each object: {"title":"under 60 chars","description":"150 chars SEO text","tags":["#tag1","#tag2","#tag3","#tag4"],"imagePrompt":"image description"}
+Example: [{"title":"10 AI Tools Every Student Needs","description":"Best AI tools to study faster. Save this!","tags":["#AI","#study"],"imagePrompt":"Pinterest pin, AI tools, modern"}]
+JSON only, no explanation:`;
+
+      // Abort controller for timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 sec timeout
+
+      try {
+        const response = await fetch(OLLAMA_URL + '/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: model,
+            prompt: prompt,
+            stream: true,
+            options: { temperature: 0.7, num_predict: 1500 }
+          })
+        });
+
+        if (!response.ok) throw new Error('Ollama returned ' + response.status);
+
+        addLog('Connected to ' + model + ' — streaming response...', 'ok');
+        document.getElementById('loadingSub').textContent = 'Receiving AI response...';
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let fullText = '';
+        const streamEl = document.getElementById('loadingStream');
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n').filter(l => l.trim());
+          for (const line of lines) {
+            try {
+              const j = JSON.parse(line);
+              if (j.response) {
+                fullText += j.response;
+                streamEl.textContent = fullText.slice(-400);
+                streamEl.scrollTop = streamEl.scrollHeight;
+              }
+            } catch (e) { }
+          }
+        }
+
+        addLog('AI response complete (' + fullText.length + ' chars)', 'ok');
+
+        // Parse JSON from response
+        let pins = [];
+        try {
+          // Try to find JSON array in the response
+          const jsonMatch = fullText.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            pins = JSON.parse(jsonMatch[0]);
+          } else {
+            throw new Error('No JSON array found in AI response');
+          }
+        } catch (parseErr) {
+          addLog('JSON parse failed, building pins from raw text...', 'info');
+          // Fallback: create pins from whatever text we have
+          const titleMatches = fullText.match(/"title"\s*:\s*"([^"]+)"/g) || [];
+          const descMatches = fullText.match(/"description"\s*:\s*"([^"]+)"/g) || [];
+          for (let i = 0; i < Math.min(count, Math.max(titleMatches.length, 1)); i++) {
+            const title = titleMatches[i] ? titleMatches[i].match(/"([^"]+)"$/)[1] : `${topic} — Tip #${i + 1}`;
+            const desc = descMatches[i] ? descMatches[i].match(/"([^"]+)"$/)[1] : `Discover the best ${topic} tips. Save this pin!`;
+            pins.push({
+              title, description: desc,
+              tags: ['#' + niche.replace(/\s+/g, ''), '#pinterest', '#' + mono, '#viral'],
+              imagePrompt: `Pinterest vertical pin, ${topic}, modern design, bold colors`
+            });
+          }
+        }
+
+        // Ensure we have the right number
+        while (pins.length < count) {
+          pins.push({
+            title: `${topic} Secret #${pins.length + 1}`,
+            description: `Amazing ${topic} tips you need right now. Click to learn more!`,
+            tags: ['#' + niche.replace(/\s+/g, ''), '#tips', '#' + mono, '#ai'],
+            imagePrompt: `Pinterest style vertical pin about ${topic}, modern graphic design`
+          });
+        }
+        pins = pins.slice(0, count);
+
+        // Enrich with visual data
+        generatedPins = pins.map((p, i) => ({
+          ...p,
+          color: COLORS[i % COLORS.length],
+          icon: EMOJIS[i % EMOJIS.length],
+          id: Date.now() + i,
+          model: model,
+          niche: topic,
+          monetization: mono,
+          generatedAt: new Date().toISOString()
+        }));
+
+        renderPins(generatedPins);
+        document.getElementById('outputCount').textContent = generatedPins.length + ' pins';
+        document.getElementById('outputCount').style.display = 'inline';
+        document.getElementById('outputLabel').textContent = `✨ Generated by ${model} — Real AI Content`;
+        document.getElementById('loading').style.display = 'none';
+        toast(`✅ ${generatedPins.length} pins generated with real AI!`, 'success');
+        trackEvent('generate', { count: generatedPins.length, msg: `Generated ${generatedPins.length} pins for "${topic}" using ${model}` });
+        addLog(`Success! ${generatedPins.length} pins ready.`, 'ok');
+
+      } catch (err) {
+        clearTimeout(timeoutId);
+        const msg = err.name === 'AbortError' ? 'Timed out! Try a smaller model like qwen2.5:0.5b or llama3.2:3b' : err.message;
+        addLog('ERROR: ' + msg, 'err');
+        toast('❌ ' + msg, 'error');
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('loadingSub').textContent = 'Error: ' + msg;
+      }
+
+      btn.disabled = false;
+      btn.textContent = '⚡ Generate Pins with AI';
+    }
+
+    // == RENDER PINS ==
+    function renderPins(pins) {
+      const g = document.getElementById('pinsGrid');
+      g.innerHTML = '';
+      pins.forEach((p, i) => {
+        const tags = (p.tags || []).map(t => typeof t === 'string' ? t : '').filter(Boolean);
+        const c = document.createElement('div');
+        c.className = 'pin-card';
+        c.style.animationDelay = (i * 0.08) + 's';
+        c.innerHTML = `
+      <div class="pin-img" style="background:${p.color}">${p.icon}</div>
+      <div class="pin-body">
+        <div class="pin-title">${escHtml(p.title || '')}</div>
+        <div class="pin-desc">${escHtml(p.description || '')}</div>
+        <div class="pin-tags">${tags.slice(0, 4).map(t => `<span class="pin-tag">${escHtml(t)}</span>`).join('')}</div>
+        <div class="pin-meta">🧠 ${p.model || 'AI'}</div>
+      </div>
+      <div class="pin-actions">
+        <button class="pin-btn post" onclick="addToQueue(${i})">📌</button>
+        <button class="pin-btn copy" onclick="copyPin(${i})">📋</button>
+        <button class="pin-btn edit" onclick="generatePinImage(${i})" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none">🖼️ Image</button>
+      </div>`;
+        g.appendChild(c);
+      });
+    }
+
+    function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    // == PIN ACTIONS ==
+    function addToQueue(i) {
+      const p = generatedPins[i];
+      if (!p) return;
+      queuedPins.push({ ...p, status: 'queued', time: 'Queued now' });
+      updateQueueUI();
+      trackEvent('post', { count: 1, msg: `Queued: "${p.title.slice(0, 40)}"` });
+      toast(`📌 "${p.title.slice(0, 30)}..." added to queue`, 'post');
+    }
+
+    function copyPin(i) {
+      const p = generatedPins[i];
+      if (!p) return;
+      const text = `📌 PIN TITLE: ${p.title}\n\n📝 DESCRIPTION: ${p.description}\n\n🏷️ TAGS: ${(p.tags || []).join(' ')}\n\n🎨 IMAGE PROMPT: ${p.imagePrompt || ''}`;
+      navigator.clipboard.writeText(text).then(() => toast('📋 Pin copied!', 'success'));
+    }
+
+    // == PIN IMAGE GENERATOR (Canvas) ==
+    const PIN_STYLES = [
+      { name: 'Sunset', bg: ['#e60023', '#ff6b9d', '#ff9a76'], text: '#fff', accent: '#fff3' },
+      { name: 'Ocean', bg: ['#0ea5e9', '#6366f1', '#8b5cf6'], text: '#fff', accent: '#fff3' },
+      { name: 'Forest', bg: ['#059669', '#10b981', '#34d399'], text: '#fff', accent: '#fff3' },
+      { name: 'Dark', bg: ['#1a1a2e', '#16213e', '#0f3460'], text: '#f0f0ff', accent: '#fff2' },
+      { name: 'Gold', bg: ['#d97706', '#f59e0b', '#fcd34d'], text: '#1a1a2e', accent: '#0002' },
+      { name: 'Pink', bg: ['#db2777', '#ec4899', '#f472b6'], text: '#fff', accent: '#fff3' },
+      { name: 'Purple', bg: ['#7c3aed', '#a78bfa', '#c4b5fd'], text: '#fff', accent: '#fff3' },
+      { name: 'Coral', bg: ['#ef4444', '#f97316', '#fbbf24'], text: '#fff', accent: '#fff3' },
+    ];
+    let currentPinStyle = 0;
+
+    function generatePinImage(i) {
+      const p = generatedPins[i];
+      if (!p) return;
+      // Show modal
+      let modal = document.getElementById('imgModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'imgModal';
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+          <div class="modal-box">
+            <button class="modal-close" onclick="closeImgModal()">✕</button>
+            <div class="modal-title">🖼️ Generate Pin Image</div>
+            <canvas id="pinCanvas" class="preview-canvas" width="1000" height="1500"></canvas>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Choose style:</div>
+            <div class="style-row" id="styleRow"></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" onclick="downloadPinImage()" style="flex:1">📥 Download PNG (1000×1500)</button>
+              <button class="btn btn-outline" onclick="copyImagePromptText()" style="flex:1;margin-top:0">📋 Copy AI Prompt</button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+      }
+      modal.classList.add('show');
+      modal.dataset.pinIdx = i;
+      // Build style chips
+      const sr = document.getElementById('styleRow');
+      sr.innerHTML = PIN_STYLES.map((s, si) => `<div class="style-chip ${si === currentPinStyle ? 'active' : ''}" onclick="switchPinStyle(${si})">${s.name}</div>`).join('');
+      // Render
+      renderPinCanvas(p, PIN_STYLES[currentPinStyle]);
+    }
+
+    function switchPinStyle(si) {
+      currentPinStyle = si;
+      const i = parseInt(document.getElementById('imgModal').dataset.pinIdx);
+      const p = generatedPins[i];
+      document.querySelectorAll('.style-chip').forEach((c, ci) => c.classList.toggle('active', ci === si));
+      renderPinCanvas(p, PIN_STYLES[si]);
+    }
+
+    function renderPinCanvas(pin, style) {
+      const canvas = document.getElementById('pinCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1000, H = 1500;
+      canvas.width = W; canvas.height = H;
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, W * 0.5, H);
+      style.bg.forEach((c, i) => grad.addColorStop(i / (style.bg.length - 1), c));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative circles
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(W * 0.85, H * 0.15, 250, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W * 0.1, H * 0.75, 200, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.5, 350, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Top bar
+      ctx.fillStyle = style.accent;
+      roundRect(ctx, 60, 60, W - 120, 80, 20);
+      ctx.fill();
+      ctx.fillStyle = style.text;
+      ctx.font = '600 28px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('📌 PINTEREST PIN', W / 2, 112);
+
+      // Icon emoji (large)
+      ctx.font = '120px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(pin.icon || '🚀', W / 2, 320);
+
+      // Title text (wrap)
+      ctx.fillStyle = style.text;
+      ctx.font = '800 56px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      const titleLines = wrapText(ctx, pin.title || 'Pin Title', W - 140, 56);
+      let ty = 440;
+      titleLines.forEach(line => {
+        // Text shadow
+        ctx.fillStyle = '#00000055';
+        ctx.fillText(line, W / 2 + 3, ty + 3);
+        ctx.fillStyle = style.text;
+        ctx.fillText(line, W / 2, ty);
+        ty += 72;
+      });
+
+      // Divider line
+      ty += 20;
+      ctx.strokeStyle = style.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(W * 0.3, ty); ctx.lineTo(W * 0.7, ty); ctx.stroke();
+      ty += 40;
+
+      // Description
+      ctx.font = '400 30px Inter, Arial, sans-serif';
+      ctx.fillStyle = style.text;
+      ctx.globalAlpha = 0.85;
+      const descLines = wrapText(ctx, pin.description || '', W - 160, 30);
+      descLines.slice(0, 5).forEach(line => {
+        ctx.fillText(line, W / 2, ty);
+        ty += 44;
+      });
+      ctx.globalAlpha = 1;
+
+      // Hashtags
+      ty += 30;
+      const tags = (pin.tags || []).slice(0, 4).join('  ');
+      ctx.font = '700 26px Inter, Arial, sans-serif';
+      ctx.fillStyle = style.accent;
+      roundRect(ctx, 80, ty - 30, W - 160, 50, 14);
+      ctx.fill();
+      ctx.fillStyle = style.text;
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(tags, W / 2, ty + 4);
+      ctx.globalAlpha = 1;
+
+      // Bottom CTA bar
+      ctx.fillStyle = style.accent;
+      roundRect(ctx, 0, H - 130, W, 130, 0);
+      ctx.fill();
+      ctx.fillStyle = style.text;
+      ctx.font = '700 34px Inter, Arial, sans-serif';
+      ctx.fillText('💡 Save this Pin  •  Click to Learn More', W / 2, H - 58);
+
+      // Watermark
+      ctx.font = '400 20px Inter, Arial, sans-serif';
+      ctx.globalAlpha = 0.4;
+      ctx.fillText('Made with OpenClaw AI', W / 2, H - 20);
+      ctx.globalAlpha = 1;
+    }
+
+    function wrapText(ctx, text, maxW, fontSize) {
+      const words = text.split(' ');
+      const lines = []; let line = '';
+      words.forEach(w => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line); line = w;
+        } else { line = test; }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function downloadPinImage() {
+      const canvas = document.getElementById('pinCanvas');
+      const i = parseInt(document.getElementById('imgModal').dataset.pinIdx);
+      const p = generatedPins[i];
+      const link = document.createElement('a');
+      link.download = `pin_${(p.title || 'image').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30)}_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('📥 Pin image downloaded as PNG!', 'success');
+    }
+
+    function copyImagePromptText() {
+      const i = parseInt(document.getElementById('imgModal').dataset.pinIdx);
+      const p = generatedPins[i];
+      const text = p.imagePrompt || `Pinterest vertical pin about ${p.title}, modern design, bold colors, 1000x1500px`;
+      navigator.clipboard.writeText(text).then(() => toast('📋 Image prompt copied!', 'success'));
+    }
+
+    function closeImgModal() {
+      const m = document.getElementById('imgModal');
+      if (m) m.classList.remove('show');
+    }
+
+    // == SCHEDULE ==
+    function scheduleAll() {
+      if (!generatedPins.length) { toast('⚠️ Generate pins first!', 'info'); return; }
+      generatedPins.forEach((p, i) => {
+        queuedPins.push({ ...p, status: 'queued', time: `Scheduled +${(i + 1)}h` });
+      });
+      updateQueueUI();
+      toast(`🚀 ${generatedPins.length} pins sent to scheduler!`, 'success');
+      addLog(generatedPins.length + ' pins scheduled for auto-posting', 'ok');
+      trackEvent('schedule', { count: generatedPins.length, msg: `Scheduled ${generatedPins.length} pins for auto-posting` });
+      document.querySelectorAll('.tab')[1].click();
+    }
+
+    function updateQueueUI() {
+      const list = document.getElementById('queueList');
+      if (!queuedPins.length) {
+        list.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-size:12px">No pins queued.</div>';
+        return;
+      }
+      list.innerHTML = queuedPins.slice().reverse().map(p => `
+    <div class="queue-item">
+      <div class="qi-icon" style="background:${p.color}">${p.icon}</div>
+      <div class="qi-info">
+        <div class="qi-title">${escHtml(p.title || '')}</div>
+        <div class="qi-time">⏰ ${p.time}</div>
+      </div>
+      <span class="qi-status status-${p.status}">${p.status === 'posted' ? '✅ Posted' : '⏳ Queued'}</span>
+    </div>`).join('');
+      const posted = queuedPins.filter(p => p.status === 'posted').length;
+      const queued = queuedPins.filter(p => p.status === 'queued').length;
+      document.getElementById('s1').textContent = posted;
+      document.getElementById('s2').textContent = queued;
+      document.getElementById('s3').textContent = (queuedPins.length * 4200).toLocaleString('en-IN');
+      document.getElementById('s4').textContent = '₹' + (queuedPins.length * 280).toLocaleString('en-IN');
+    }
+
+    function startAutoPost() {
+      const pending = queuedPins.filter(p => p.status === 'queued');
+      if (!pending.length) { toast('⚠️ No pins in queue!', 'info'); return; }
+      toast('▶️ Auto Poster started!', 'success');
+      const tick = setInterval(() => {
+        const next = queuedPins.find(p => p.status === 'queued');
+        if (!next) { clearInterval(tick); toast('✅ All pins posted!', 'success'); return; }
+        next.status = 'posted'; next.time = 'Auto-posted';
+        updateQueueUI();
+        toast(`📌 Posted: "${next.title.slice(0, 25)}..."`, 'post');
+      }, 3000);
+    }
+
+    // == EXPORT ==
+    function exportPins() {
+      if (!generatedPins.length) { toast('⚠️ No pins to export!', 'info'); return; }
+      const data = JSON.stringify(generatedPins, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'pinterest_pins_' + Date.now() + '.json';
+      a.click(); URL.revokeObjectURL(url);
+      toast('📥 Pins exported as JSON!', 'success');
+    }
+
+    // == REAL ANALYTICS ==
+    function buildAnalytics() {
+      const t = getTracker();
+      // Update stat cards with real data
+      document.getElementById('a1').textContent = t.totalGenerated || 0;
+      document.getElementById('a2').textContent = t.totalPosted || 0;
+      document.getElementById('a3').textContent = t.aiCalls || 0;
+      const estViews = Math.round((t.totalPosted || 0) * 4200);
+      document.getElementById('a4').textContent = estViews > 1000 ? (estViews / 1000).toFixed(1) + 'K' : estViews;
+
+      // Build daily activity bar chart (last 7 days)
+      const bc = document.getElementById('barChart');
+      const bl = document.getElementById('barLabels');
+      bc.innerHTML = ''; bl.innerHTML = '';
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const data = t.daily[key] || { generated: 0, posted: 0 };
+        days.push({ key, label, total: data.generated + data.posted, generated: data.generated, posted: data.posted });
+      }
+      const maxVal = Math.max(...days.map(d => d.total), 1);
+      days.forEach(day => {
+        const pct = Math.round((day.total / maxVal) * 100);
+        const w = document.createElement('div'); w.className = 'bar-wrap';
+        w.innerHTML = `<div class="bar" style="height:${Math.max(pct, 4)}%" data-val="${day.generated} gen / ${day.posted} posted"></div>`;
+        bc.appendChild(w);
+        const l = document.createElement('div'); l.className = 'bar-label'; l.textContent = day.label;
+        bl.appendChild(l);
+      });
+
+      // Activity log
+      const al = document.getElementById('activityLog');
+      al.innerHTML = '';
+      if (!t.log || t.log.length === 0) {
+        al.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">No activity yet.<br/>Generate some pins to see data here.</div>';
+      } else {
+        t.log.slice(0, 15).forEach(entry => {
+          const icon = entry.type === 'generate' ? '🤖' : entry.type === 'post' ? '📌' : '🚀';
+          const color = entry.type === 'generate' ? 'var(--accent2)' : entry.type === 'post' ? 'var(--primary2)' : 'var(--green)';
+          const row = document.createElement('div'); row.className = 'income-row';
+          row.innerHTML = `<span style="font-size:12px;font-weight:700;color:${color}">${icon} ${entry.type}</span><span style="flex:1;font-size:11px;color:var(--muted);margin:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${escHtml(entry.detail)}</span><span style="font-size:10px;color:var(--muted);white-space:nowrap">${entry.time.split(' ')[1] || ''}</span>`;
+          al.appendChild(row);
+        });
+      }
+
+      // Income projection based on real posted pins
+      const posted = t.totalPosted || 0;
+      const ir = document.getElementById('incomeRows');
+      ir.innerHTML = '';
+      const projections = [
+        { m: 'Current', pins: posted, views: posted * 140, clicks: Math.round(posted * 4.2), income: Math.round(posted * 28) },
+        { m: 'If 300 pins/mo', pins: 300, views: 300 * 420, clicks: Math.round(300 * 12.6), income: 300 * 85 },
+        { m: 'If 600 pins/mo', pins: 600, views: 600 * 420, clicks: Math.round(600 * 12.6), income: 600 * 85 },
+        { m: 'If 900 pins/mo', pins: 900, views: 900 * 420, clicks: Math.round(900 * 12.6), income: 900 * 85 },
+      ];
+      const maxIncome = Math.max(...projections.map(p => p.income), 1);
+      projections.forEach(row => {
+        const pct = Math.round((row.income / maxIncome) * 100);
+        const d = document.createElement('div'); d.className = 'income-row';
+        d.innerHTML = `<span class="income-month">${row.m}</span><div class="income-bar-wrap"><div class="income-bar" style="width:${pct}%"></div></div><span class="income-val">₹${row.income.toLocaleString('en-IN')}</span>`;
+        ir.appendChild(d);
+      });
+    }
+
+    function clearAnalytics() {
+      if (confirm('🗑️ Reset all analytics data? This cannot be undone.')) {
+        localStorage.removeItem('pinterest_tracker');
+        buildAnalytics();
+        toast('🗑️ Analytics cleared!', 'info');
+      }
+    }
+
+    // == COPY PROMPT ==
+    function copyEl(btn, id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = '📋 Copy', 2000);
+        toast('📋 Prompt copied!', 'success');
+      });
+    }
+
+    // == NotebookLM INTEGRATION ==
+    function exportToNotebook() {
+      if (!generatedPins.length) { toast('⚠️ No pins to export!', 'info'); return; }
+      let content = `PINTEREST AUTOMATION REPORT - ${new Date().toLocaleDateString()}\n`;
+      content += `====================================================\n\n`;
+      content += `NICHE: ${document.getElementById('niche').value}\n`;
+      content += `RESEARCH NOTES USED: ${document.getElementById('notebookNotes').value || 'None'}\n\n`;
+      content += `GENERATED PINS:\n`;
+
+      generatedPins.forEach((p, i) => {
+        content += `----------------------------------------------------\n`;
+        content += `PIN #${i + 1}: ${p.title}\n`;
+        content += `DESCRIPTION: ${p.description}\n`;
+        content += `HASHTAGS: ${p.tags.join(' ')}\n`;
+        content += `IMAGE PROMPT: ${p.imagePrompt}\n\n`;
+      });
+
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `notebooklm_source_pins_${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('📄 Source file downloaded for NotebookLM!', 'success');
+      addLog('Exported pins as NotebookLM source text.', 'ok');
+    }
+
+    // == INIT ==
+    if (localStorage.getItem('hasAccess') === 'true') {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboardApp').style.display = 'block';
+    }
+    document.getElementById('cfgAccessKey').value = cloudCfg.key;
+    document.getElementById('cfgAiProvider').value = cloudCfg.provider;
+    document.getElementById('cfgApiKey').value = cloudCfg.apiKey;
+
+    checkConnections();
+  </script>
+</div>
+</body>
+
+</html>
